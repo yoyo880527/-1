@@ -1,8 +1,13 @@
+import os
+
 from flask import Flask, render_template_string, request
+
 from lootpool import create_pool, draw, get_total
 
 
+
 app = Flask(__name__)
+
 
 
 pool = create_pool()
@@ -10,6 +15,8 @@ pool = create_pool()
 total = 0
 
 history = []
+
+
 
 
 
@@ -28,15 +35,17 @@ def get_pool_count():
 
 
 
+
+
 def get_max_pool():
 
-    total = 0
+    total_count = 0
 
     for item, data in pool.items():
 
-        total += data["total"]
+        total_count += data["total"]
 
-    return total
+    return total_count
 
 
 
@@ -57,7 +66,6 @@ html = """
 
 <style>
 
-
 body{
 
 background:#222;
@@ -75,11 +83,9 @@ button{
 
 font-size:22px;
 
-padding:12px 25px;
+padding:10px 25px;
 
 margin:8px;
-
-cursor:pointer;
 
 }
 
@@ -90,7 +96,9 @@ margin:20px auto;
 
 border-collapse:collapse;
 
-width:850px;
+width:90%;
+
+max-width:900px;
 
 }
 
@@ -110,13 +118,12 @@ background:#333;
 
 padding:20px;
 
-margin:20px auto;
+margin:20px;
 
 border-radius:10px;
 
-width:90%;
-
 }
+
 
 
 .result{
@@ -125,41 +132,24 @@ color:#ffd700;
 
 font-size:18px;
 
-line-height:1.8;
-
-min-height:40px;
+line-height:1.6;
 
 }
 
-
-
-.small{
-
-font-size:18px;
-
-}
 
 
 </style>
 
-
 </head>
 
 
-
 <body>
-
 
 
 <h1>
 🐉 法芙娜的秘密寶箱
 </h1>
 
-
-
-
-
-<!-- 獎池最上方 -->
 
 
 <div class="box">
@@ -180,7 +170,6 @@ font-size:18px;
 物品
 </th>
 
-
 <th>
 剩餘 / 總數
 </th>
@@ -194,7 +183,6 @@ font-size:18px;
 
 
 <tr>
-
 
 <td>
 {{item}}
@@ -212,9 +200,7 @@ font-size:18px;
 {% endfor %}
 
 
-
 </table>
-
 
 
 </div>
@@ -224,17 +210,11 @@ font-size:18px;
 
 
 
-
-<!-- 抽獎區 -->
-
-
 <div class="box">
 
 
 <h2>
-
-目前已抽：{{total}}
-
+已抽：{{total}}
 </h2>
 
 
@@ -258,7 +238,7 @@ font-size:18px;
 
 
 <button name="action" value="reset">
-重置獎池
+重置
 </button>
 
 
@@ -272,16 +252,9 @@ font-size:18px;
 
 
 
-
-
-<!-- 抽獎結果 -->
-
-
 <div class="result">
 
-
 {{result|safe}}
-
 
 </div>
 
@@ -289,12 +262,9 @@ font-size:18px;
 
 
 
-
-
 <h2>
-🎁 最近中獎紀錄
+🎁 中獎紀錄
 </h2>
-
 
 
 <table>
@@ -306,9 +276,8 @@ font-size:18px;
 次數
 </th>
 
-
 <th>
-獲得物品
+物品
 </th>
 
 
@@ -342,14 +311,13 @@ font-size:18px;
 
 
 
-
-
 </body>
 
 
 </html>
 
 """
+
 
 
 
@@ -376,7 +344,6 @@ def index():
     if request.method == "POST":
 
 
-
         action = request.form["action"]
 
 
@@ -390,8 +357,7 @@ def index():
 
             history = []
 
-
-            result = "🎉 獎池已重新建立！"
+            result = "🎉 獎池已重置"
 
 
 
@@ -399,6 +365,7 @@ def index():
 
 
             amount = int(action)
+
 
             result_list = []
 
@@ -409,10 +376,7 @@ def index():
 
                 if get_total(pool) <= 0:
 
-
-                    result_list.append(
-                        "❌ 獎池已空"
-                    )
+                    result_list.append("獎池已空")
 
                     break
 
@@ -421,9 +385,7 @@ def index():
                 item = draw(pool)
 
 
-
                 total += 1
-
 
 
                 history.insert(
@@ -432,9 +394,7 @@ def index():
                 )
 
 
-                result_list.append(
-                    item
-                )
+                result_list.append(item)
 
 
 
@@ -445,7 +405,6 @@ def index():
 
 
     record = []
-
 
 
     for i,item in enumerate(history[:50],1):
@@ -480,11 +439,17 @@ def index():
 
 
 
-import os
 
 if __name__ == "__main__":
-    app.run(
-        host="0.0.0.0",
-        port=int(os.environ.get("PORT", 10000))
 
-)
+
+    port = int(os.environ.get("PORT", 10000))
+
+
+    app.run(
+
+        host="0.0.0.0",
+
+        port=port
+
+    )
